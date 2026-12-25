@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrickForge – LEGO MOC Builder</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2741;--line:#2c3a59;--text:#eef3ff;--muted:#a9b6d0;--accent:#65d5c3;--accent2:#8b9cff;--danger:#ff8b8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#1a2a4b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:850;letter-spacing:-.7px}.logo span{color:var(--accent)}.sub{color:var(--muted);font-size:13px}
+main{max-width:1280px;margin:auto;padding:24px clamp(14px,3vw,36px) 60px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+nav button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:650}
+nav button.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#08201e}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:linear-gradient(145deg,rgba(25,36,61,.96),rgba(17,25,44,.96));border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-1px;margin-bottom:8px}h2{font-size:20px;margin-bottom:12px}h3{font-size:16px;margin-bottom:8px}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:180px}
+input,select,textarea{width:100%;background:#0d1528;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.setcard{background:#0d1528;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.setcard img{width:100%;height:145px;object-fit:contain;background:#fff}
+.setbody{padding:12px}.setbody strong{display:block}.tag{display:inline-block;background:#243451;border-radius:30px;padding:3px 8px;font-size:11px;color:#cbd8f3;margin:4px 4px 0 0}
+.stat{background:#0d1528;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:115px}.stat b{font-size:23px;display:block}
+.hidden{display:none!important}.notice{padding:12px;border-radius:12px;background:#1e3550;color:#d9eaff;border:1px solid #355477;font-size:13px}
+.error{color:var(--danger)}.success{color:var(--accent)}
+.cols{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}@media(max-width:850px){.cols{grid-template-columns:1fr}}
+.parts{max-height:390px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.part{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid #26334e;font-size:13px}
+.swatch{width:32px;height:32px;border-radius:7px;border:1px solid #ffffff44}
+.checkrow{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--text)}.checkrow input{width:auto}
+.preview{min-height:330px;background:linear-gradient(#182947,#10192d);border:1px solid var(--line);border-radius:16px;display:grid;place-items:center;overflow:hidden;perspective:850px;position:relative}
+.model{position:relative;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-35deg);width:230px;height:190px}
+.brick{position:absolute;width:60px;height:30px;border-radius:5px;background:#c83c35;box-shadow:inset -5px -5px 0 #0002,inset 4px 4px 0 #fff2,0 5px 0 #0004;transform:translateZ(var(--z,0px));}
+.brick:before{content:"";position:absolute;left:8px;right:8px;top:-7px;height:10px;border-radius:5px;background:#ffffff35;border:1px solid #0002}
+.previewlabel{position:absolute;bottom:12px;left:14px;color:#c3d0e8;font-size:12px}
+.step{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d1528;margin:8px 0}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+
+.editor-wrap{display:grid;grid-template-columns:230px 1fr;gap:14px;margin-top:18px}
+@media(max-width:850px){.editor-wrap{grid-template-columns:1fr}}
+.editor-side{background:#0d1528;border:1px solid var(--line);border-radius:14px;padding:13px}
+.editor-stage{min-height:440px;background:radial-gradient(circle at 50% 35%,#263d61,#0b1427 72%);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;display:grid;place-items:center}
+.editor-world{position:relative;width:460px;height:340px;transform-style:preserve-3d;transform:scale(.88) rotateX(58deg) rotateZ(-42deg);transition:transform .25s ease}
+.ed-brick{position:absolute;transform-style:preserve-3d;cursor:pointer;border:1px solid #0005;border-radius:4px;box-shadow:inset -4px -5px 0 #0002, inset 3px 3px 0 #fff2,0 5px 0 #0005}
+.ed-brick:before{content:"";position:absolute;left:5px;right:5px;top:-7px;height:8px;border-radius:50%;background:#ffffff35;border:1px solid #0003}
+.ed-brick:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:#0003;transform:skewY(0deg);border-radius:0 0 3px 3px}
+.ed-brick.selected{outline:3px solid #fff;outline-offset:3px;filter:brightness(1.15)}
+.ed-brick .stud{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#ffffff38;border:1px solid #0002}
+.ed-grid{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.ed-grid:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#8aa1c322 1px,transparent 1px),linear-gradient(90deg,#8aa1c322 1px,transparent 1px);background-size:28px 28px;border:1px solid #8aa1c344}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0 14px}
+.swatchbtn{height:30px;border:2px solid #ffffff30;border-radius:7px;cursor:pointer}
+.swatchbtn.active{outline:2px solid white;outline-offset:2px}
+.toolrow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.toolrow button{padding:7px 9px;font-size:12px}
+.mode-switch{display:flex;gap:8px;flex-wrap:wrap}
+.mode-switch button.active{background:var(--accent);color:#08201e;border-color:var(--accent)}
+.editor-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.editor-meta .stat{min-width:90px;padding:8px}
+.editor-stage-label{position:absolute;left:13px;top:12px;color:#c5d5ef;font-size:12px;z-index:2}
+.editor-stage-hint{position:absolute;right:13px;bottom:12px;color:#aabbd8;font-size:11px;z-index:2;text-align:right}
+.coordgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.coordgrid input{padding:8px}
+
+</style></head>
+<body>
+<header><div><div class="logo">BRICK<span>FORGE</span></div><div class="sub">Dein LEGO-Sammel- und MOC-Planer</div></div><div class="small">PROTOTYP · Version 0.4 · Online-Katalog ohne persönlichen API-Key</div></header>
+<main>
+<h1>Baue aus deinen Sets etwas Neues.</h1><p class="muted">Sammlung verwalten, Teile kombinieren und einen eigenen Bauentwurf planen.</p>
+<div class="notice" style="margin:18px 0">Für den automatischen Abruf von Setbildern und Teilelisten brauchst du einen kostenlosen Rebrickable-API-Key. Trage ihn unten ein. Der Schlüssel bleibt in dieser Browser-Sitzung und wird nicht an diesen Prototyp-Entwickler gesendet.</div>
+<section class="panel">
+<h2>Online-LEGO-Katalog</h2>
+<p class="muted">BrickForge lädt den öffentlichen Rebrickable-Katalog direkt aus dem Internet. Kein persönlicher API-Key und kein manuelles Eintippen von Setnamen oder Teilen nötig.</p>
+<div class="row"><button class="btn primary" id="loadCatalog">Katalog aus dem Internet laden</button><span id="catalogStatus" class="small">Noch nicht geladen.</span></div>
+<div class="small" style="margin-top:8px">Beim ersten Laden werden Setdaten heruntergeladen. Die vollständigen Teilelisten werden anschließend nur für deine ausgewählten Sets geladen.</div>
+</section>
+<nav>
+<button class="active" data-tab="collection">① Sammlung</button><button data-tab="combine">② Teilelager</button><button data-tab="design">③ Modell planen</button><button data-tab="previewTab">④ Vorschau</button><button data-tab="guide">⑤ Bauplan</button>
+</nav>
+<section id="collection" class="tab">
+<div class="panel">
+<h2>LEGO-Sets hinzufügen</h2><div class="row"><div class="grow"><label>Setnummer oder Name suchen</label><input id="setSearch" placeholder="z. B. 21332 oder Globus" disabled></div><button class="btn primary" id="searchCatalog" disabled>Im Katalog suchen</button></div><div id="lookupStatus" class="small" style="margin-top:10px"></div><div id="searchResults" class="grid" style="margin-top:12px"></div>
+</div>
+<div class="panel"><div class="row" style="justify-content:space-between"><h2>Meine Sammlung</h2><span class="small" id="setCount">0 Sets</span></div><div id="sets" class="grid"><p class="muted">Noch keine Sets hinzugefügt.</p></div></div>
+</section>
+<section id="combine" class="tab hidden">
+<div class="panel"><h2>Sets für dein Projekt auswählen</h2><p class="muted">Wähle die Sets aus, deren Teile du verwenden möchtest.</p><div id="selectSets"></div><div class="row" style="margin-top:14px"><button class="btn primary" id="makeInventory">Teile zusammenrechnen</button><div id="inventoryStats" class="row"></div></div></div>
+<div class="panel"><h2>Gemeinsames Teilelager</h2><input id="partSearch" placeholder="Teile oder Farben suchen …"><div id="partsList" class="parts" style="margin-top:12px"><p class="muted" style="padding:12px">Wähle Sets aus und berechne das Teilelager.</p></div></div>
+</section>
+<section id="design" class="tab hidden">
+<div class="panel"><h2>Was möchtest du bauen?</h2><div class="cols"><div>
+<label>Modelltyp</label><select id="modelType"><option>Haus</option><option>Auto</option><option>Burg</option><option>Raumschiff</option><option>Laden / Gebäude</option><option>Eigenes Modell</option></select>
+<label>Maßstab</label><select id="scale"><option>Miniatur – kleines Ausstellungsmodell</option><option>City – passend zu LEGO City</option><option>Minifiguren – mit Minifiguren nutzbar</option><option>Spielbar – Innenräume und Funktionen</option></select>
+<label>Stil</label><select id="style"><option>Modern</option><option>Gemütlich / klassisch</option><option>Fantasy</option><option>LEGO City</option><option>Historisch</option><option>Futuristisch</option></select>
+<label>Grundfläche</label><select id="size"><option>Klein</option><option>Mittel</option><option>Groß</option><option>So groß wie mit meinen Teilen möglich</option></select>
+<label>Farben / Wünsche</label><textarea id="colors" rows="2" placeholder="z. B. weiß, dunkelrot, viel Glas …"></textarea>
+<label>Weitere Details</label><textarea id="details" rows="3" placeholder="z. B. zwei Etagen, Garage, Garten, Balkon …"></textarea>
+</div><div><h3>Besondere Baumerkmale</h3>
+<label>Dachform</label><select id="roof"><option>Bitte später nachfragen</option><option>Schrägdach</option><option>Flachdach</option><option>Spitzdach</option><option>Glasdach</option><option>Kein Dach / offen</option></select>
+<label>Fenster</label><select id="windows"><option>Viele Fenster</option><option>Wenige Fenster</option><option>Große Glasfronten</option><option>Keine besonderen Wünsche</option></select>
+<label>Innenraum</label><select id="interior"><option>Bitte später nachfragen</option><option>Voll eingerichtet</option><option>Teilweise eingerichtet</option><option>Leer</option></select>
+<label>Priorität</label><select id="priority"><option>Teile aus meinen Sets möglichst vollständig nutzen</option><option>Schönes Design ist wichtiger</option><option>Stabilität und Baubarkeit</option><option>Gute Balance aus allem</option></select>
+<label class="checkrow"><input type="checkbox" id="reuse"> Vorhandene Minifiguren einplanen</label><label class="checkrow"><input type="checkbox" id="extra"> Fehlende Teile dürfen auf einer Einkaufsliste stehen</label>
+</div></div><div class="row" style="margin-top:16px"><button class="btn primary" id="questions">Rückfragen starten</button><button class="btn" id="createPreview">Ersten Entwurf ansehen</button></div><div id="questionArea" style="margin-top:16px"></div></div>
+</section>
+<section id="previewTab" class="tab hidden">
+<div class="panel"><div class="row" style="justify-content:space-between"><div><h2>Deine Modellvorschau</h2><p class="muted">Ein erster Konzeptentwurf – noch kein maßstabsgetreues LEGO-CAD-Modell.</p></div><span class="tag">VORSCHAU</span></div>
+<div class="cols"><div class="preview"><div class="model" id="model"></div><div class="previewlabel">Konzeptansicht · per Neuentwurf variierbar</div></div><div><h3 id="previewTitle">Dein neues Modell</h3><p id="previewDesc" class="muted">Beantworte zuerst die Fragen und erstelle einen Entwurf.</p><div id="previewFacts"></div><label>Entwurf anpassen</label><textarea id="revision" rows="3" placeholder="z. B. höheres Dach, größere Fenster, weniger rote Teile …"></textarea><div class="row" style="margin-top:10px"><button class="btn primary" id="revise">Vorschau aktualisieren</button><button class="btn" id="approve">Entwurf bestätigen</button></div><div id="approval" class="small" style="margin-top:10px"></div></div>
+<div class="panel" style="margin-top:16px">
+  <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div><h2>3D-Baueditor</h2><p class="muted">Bearbeite denselben Entwurf in zwei Bedienmodi.</p></div>
+    <div class="mode-switch"><button class="btn active" id="simpleMode">Einfach</button><button class="btn" id="studioMode">Studio</button></div>
+  </div>
+  <div class="editor-wrap">
+    <aside class="editor-side">
+      <h3 id="modeTitle">Einfacher Modus</h3>
+      <p class="small" id="modeHelp">Wähle eine Farbe und setze Steine auf dein Modell.</p>
+      <label>Steinart</label>
+      <select id="brickType"><option value="1x1">1 × 1 Stein</option><option value="1x2">1 × 2 Stein</option><option value="2x2">2 × 2 Stein</option><option value="2x4">2 × 4 Stein</option></select>
+      <label>Farbe</label><div class="palette" id="brickPalette"></div>
+      <div id="studioControls" class="hidden">
+        <label>Position (Raster)</label>
+        <div class="coordgrid"><div><span class="small">X</span><input id="posX" type="number" min="0" max="14" value="4"></div><div><span class="small">Y</span><input id="posY" type="number" min="0" max="14" value="4"></div><div><span class="small">Ebene</span><input id="posZ" type="number" min="0" max="12" value="0"></div></div>
+        <label>Ausgewählter Stein</label><div id="selectedInfo" class="small">Kein Stein ausgewählt.</div>
+      </div>
+      <div class="toolrow"><button class="btn primary" id="addBrick">＋ Stein setzen</button><button class="btn" id="deleteBrick">Löschen</button></div>
+      <div class="toolrow"><button class="btn" id="duplicateBrick">Duplizieren</button><button class="btn" id="rotateBrick">↻ Drehen</button></div>
+      <label>Ansicht</label><div class="toolrow"><button class="btn" id="viewLeft">↶</button><button class="btn" id="viewRight">↷</button><button class="btn" id="zoomIn">＋ Zoom</button><button class="btn" id="zoomOut">− Zoom</button></div>
+      <div class="toolrow"><button class="btn" id="clearModel">Modell leeren</button><button class="btn" id="exportModel">Modell exportieren</button></div>
+      <p class="small" id="editorStatus">Noch keine Bausteine im Editor.</p>
+    </aside>
+    <div>
+      <div class="editor-stage"><div class="editor-stage-label">3D-Ansicht · Klicke einen Stein zum Auswählen</div><div class="editor-world" id="editorWorld"><div class="ed-grid"></div></div><div class="editor-stage-hint">Ansicht mit ↶ / ↷ drehen<br>Steine über die Werkzeuge bearbeiten</div></div>
+      <div class="editor-meta"><div class="stat"><b id="brickCount">0</b><span class="small">Steine</span></div><div class="stat"><b id="layerCount">0</b><span class="small">Ebenen</span></div><div class="stat"><b id="selectedCount">–</b><span class="small">Auswahl</span></div></div>
+    </div>
+  </div>
+</div>
+</div></div>
+</section>
+<section id="guide" class="tab hidden">
+<div class="panel"><h2>Bauplan und Teileübersicht</h2><p class="muted">Nach Bestätigung des Entwurfs kannst du hier einen Konzept-Bauplan erzeugen. Eine echte, verbindliche LEGO-Schrittfolge benötigt später ein CAD-Modell mit Bauteilgeometrien und Verbindungsprüfung.</p><div class="row"><button class="btn primary" id="buildGuide">Konzept-Bauplan erstellen</button><button class="btn" id="exportParts">Teileliste als CSV</button></div><div id="guideOutput" style="margin-top:16px"></div></div>
+</section>
+</main><footer>BrickForge ist ein unabhängiger Prototyp und kein offizielles LEGO-Produkt. LEGO® ist eine Marke der LEGO Group.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let sets=[],inventory=[],approved=false,questionsDone=false;
+let catalogSets=[],catalogReady=false,inventoryIndex=new Map(),partsIndex=new Map(),colorIndex=new Map(),setInventories=new Map();
+const RB_BASE='/api/data/';
+function tab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function csvRow(line){let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){v+='"';i++}else q=!q}else if(c===','&&!q){out.push(v);v=''}else v+=c}out.push(v);return out}
+async function streamGzipCsv(file,onRow){let response=await fetch(RB_BASE+file+'.csv.gz');if(!response.ok)throw Error(file+'.csv.gz konnte nicht geladen werden (HTTP '+response.status+').');if(!response.body||!window.DecompressionStream)throw Error('Dein Browser unterstützt das direkte Entpacken der Katalogdateien nicht. Bitte verwende einen aktuellen Safari- oder Chrome-Browser.');let stream=response.body.pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream());let reader=stream.getReader(),buffer='',first=true,headers=[];while(true){let {value,done}=await reader.read();if(done)break;buffer+=value;let lines=buffer.split(/\r?\n/);buffer=lines.pop();for(let line of lines){if(!line)continue;let row=csvRow(line);if(first){headers=row;first=false;continue}onRow(headers,row)}}if(buffer){let row=csvRow(buffer);if(first)headers=row;else onRow(headers,row)}return true}
+function col(h,names){return h.findIndex(x=>names.includes(x.toLowerCase()))}
+async function loadCatalog(){if(catalogReady)return;let status=$('catalogStatus');$('loadCatalog').disabled=true;status.textContent='Lade Setkatalog …';try{await streamGzipCsv('sets',(h,r)=>{let ix=col(h,['set_num']),name=col(h,['name']),year=col(h,['year']),theme=col(h,['theme_id']),count=col(h,['num_parts']),img=col(h,['img_url']);if(ix>=0)catalogSets.push({num:r[ix],name:r[name]||'LEGO Set '+r[ix],year:r[year]||'',theme:r[theme]||'',pieces:+r[count]||0,image:r[img]||''})});status.textContent='Lade Set-Inventare …';await streamGzipCsv('inventories',(h,r)=>{let id=col(h,['id']),sn=col(h,['set_num']),ver=col(h,['version']);if(id>=0&&sn>=0){let a=inventoryIndex.get(r[sn])||[];a.push({id:r[id],version:+r[ver]||1});inventoryIndex.set(r[sn],a)}});status.textContent=`Katalog bereit: ${catalogSets.length.toLocaleString('de-DE')} Sets. Suche jetzt nach Nummer oder Name.`;status.className='small success';catalogReady=true;$('setSearch').disabled=false;$('searchCatalog').disabled=false;$('setSearch').focus()}catch(e){status.textContent='Fehler beim Laden: '+e.message+'. Prüfe, ob BrickForge über START_BRICKFORGE.bat gestartet wurde.';status.className='small error'}finally{$('loadCatalog').disabled=false}}
+$('loadCatalog').onclick=loadCatalog;
+function doSearch(){let q=$('setSearch').value.trim().toLowerCase();if(!catalogReady){$('lookupStatus').textContent='Bitte zuerst den Katalog laden.';return}if(!q)return;let matches=catalogSets.filter(s=>s.num.toLowerCase().startsWith(q)||s.name.toLowerCase().includes(q)).slice(0,30);$('searchResults').innerHTML='';$('lookupStatus').textContent=matches.length?`${matches.length} passende Sets (maximal 30 angezeigt).`:'Kein passendes Set gefunden.';matches.forEach(s=>{let card=document.createElement('div');card.className='setcard';card.innerHTML=`${s.image?`<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy">`:'<div style="height:145px;background:#263451;display:grid;place-items:center;font-size:42px">🧱</div>'}<div class="setbody"><strong>${esc(s.name)}</strong><span class="small">#${esc(s.num)} · ${s.year} · ${s.pieces} Teile</span><br><button class="btn primary" style="margin-top:9px;padding:7px 10px">Zur Sammlung hinzufügen</button></div>`;card.querySelector('button').onclick=()=>addCatalogSet(s,card.querySelector('button'));$('searchResults').append(card)})}
+$('searchCatalog').onclick=doSearch;$('setSearch').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+function addCatalogSet(s,button){if(sets.some(x=>x.num===s.num)){button.textContent='Bereits hinzugefügt';button.disabled=true;return}sets.push({id:crypto.randomUUID(),num:s.num,name:s.name,year:s.year,pieces:s.pieces,image:s.image,parts:[]});renderSets();button.textContent='Hinzugefügt ✓';button.disabled=true}
+async function loadSelectedInventories(){let chosen=sets.filter(s=>[...$('selectSets').querySelectorAll('input:checked')].some(x=>x.value===s.id));if(!chosen.length){$('inventoryStats').textContent='Bitte mindestens ein Set auswählen.';return}let wanted=new Map();chosen.forEach(s=>{let entries=inventoryIndex.get(s.num)||[];let best=entries.slice().sort((a,b)=>b.version-a.version)[0];if(best)wanted.set(best.id,s)});if(!wanted.size){$('inventoryStats').textContent='Für diese Sets wurde keine Teileinventur gefunden.';return}
+$('makeInventory').disabled=true;$('inventoryStats').textContent='Lade Teilelisten aus dem Internet …';try{let partRows=new Map();await streamGzipCsv('inventory_parts',(h,r)=>{let inv=col(h,['inventory_id']),pn=col(h,['part_num']),ci=col(h,['color_id']),qty=col(h,['quantity']),sp=col(h,['is_spare']);if(inv<0||!wanted.has(r[inv])||(sp>=0&&r[sp]==='t'))return;let sid=wanted.get(r[inv]).num;let a=partRows.get(sid)||[];a.push({part:r[pn],colorId:r[ci],qty:+r[qty]||0});partRows.set(sid,a)});await streamGzipCsv('parts',(h,r)=>{let pn=col(h,['part_num']),nm=col(h,['name']);if(pn>=0)partsIndex.set(r[pn],r[nm]||r[pn])});await streamGzipCsv('colors',(h,r)=>{let id=col(h,['id']),nm=col(h,['name']),rgb=col(h,['rgb']);if(id>=0)colorIndex.set(r[id],{name:r[nm]||'Unbekannt',hex:r[rgb]||'aaa'})});chosen.forEach(s=>{s.parts=(partRows.get(s.num)||[]).map(x=>{let c=colorIndex.get(x.colorId)||{name:'Unbekannt',hex:'aaa'};return{id:x.part,name:partsIndex.get(x.part)||x.part,qty:x.qty,color:c.name,hex:c.hex}})});let map=new Map();chosen.forEach(s=>s.parts.forEach(p=>{let k=p.id+'|'+p.color;let v=map.get(k)||{...p,qty:0};v.qty+=p.qty;map.set(k,v)}));inventory=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));$('inventoryStats').innerHTML=`<div class="stat"><b>${chosen.length}</b><span class="small">Sets</span></div><div class="stat"><b>${inventory.reduce((a,p)=>a+p.qty,0)}</b><span class="small">Teile</span></div><div class="stat"><b>${inventory.length}</b><span class="small">Teil-/Farbvarianten</span></div>`;renderParts()}catch(e){$('inventoryStats').textContent='Teilelisten konnten nicht geladen werden: '+e.message}finally{$('makeInventory').disabled=false}}
+function renderSets(){$('setCount').textContent=sets.length+' Sets';$('sets').innerHTML=sets.length?'':'<p class="muted">Noch keine Sets hinzugefügt.</p>';$('selectSets').innerHTML='';sets.forEach(s=>{let card=document.createElement('div');card.className='setcard';card.innerHTML=`${s.image?`<img src="${s.image}" alt="">`:'<div style="height:145px;background:#263451;display:grid;place-items:center;font-size:42px">🧱</div>'}<div class="setbody"><strong>${esc(s.name)}</strong><span class="small">#${esc(s.num)} · ${s.pieces||'?' } Teile</span><br><button class="btn" style="margin-top:9px;padding:6px 9px" data-remove="${s.id}">Entfernen</button></div>`;$('sets').append(card);
+let lab=document.createElement('label');lab.className='checkrow';lab.innerHTML=`<input type="checkbox" value="${s.id}" checked> ${esc(s.name)} (#${esc(s.num)})`; $('selectSets').append(lab);
+});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{sets=sets.filter(s=>s.id!==b.dataset.remove);renderSets()})}
+$('makeInventory').onclick=loadSelectedInventories;
+function renderParts(){let q=$('partSearch').value.toLowerCase();$('partsList').innerHTML=inventory.filter(p=>(p.name+' '+p.color+' '+p.id).toLowerCase().includes(q)).map(p=>`<div class="part"><div class="swatch" style="background:#${p.hex||'aaa'}"></div><div><b>${esc(p.name)}</b><div class="small">${esc(p.id)} · ${esc(p.color)}</div></div><b>× ${p.qty}</b></div>`).join('')||'<p class="muted" style="padding:12px">Keine passenden Teile.</p>'}
+$('partSearch').oninput=renderParts;
+function getBrief(){return {type:$('modelType').value,scale:$('scale').value,style:$('style').value,size:$('size').value,colors:$('colors').value,details:$('details').value,roof:$('roof').value,windows:$('windows').value,interior:$('interior').value,priority:$('priority').value,reuse:$('reuse').checked,extra:$('extra').checked}}
+function showQuestions(){let b=getBrief();let qs=[];if(b.roof==='Bitte später nachfragen')qs.push(['Welche Dachform möchtest du?', ['Schrägdach','Flachdach','Spitzdach','Glasdach']]);if(b.interior==='Bitte später nachfragen')qs.push(['Wie soll der Innenraum aussehen?',['Voll eingerichtet','Teilweise eingerichtet','Leer']]);qs.push(['Wie viele Etagen soll das Modell haben?',['Eine Etage','Zwei Etagen','Drei oder mehr','Nicht relevant']]);qs.push(['Welche Atmosphäre soll das Modell haben?',['Gemütlich','Luxuriös','Abenteuerlich','Schlicht / realistisch']]);$('questionArea').innerHTML='<h3>Ein paar Detailfragen</h3>'+qs.map((q,i)=>`<div class="step"><b>${q[0]}</b>${q[1].map(v=>`<label class="checkrow"><input type="radio" name="q${i}" value="${v}"> ${v}</label>`).join('')}</div>`).join('')+'<button class="btn primary" id="saveQuestions">Antworten übernehmen</button>'; $('saveQuestions').onclick=()=>{let a=qs.map((q,i)=>document.querySelector(`input[name=q${i}]:checked`)?.value||'Noch offen');window.answers=a;questionsDone=true;$('questionArea').innerHTML='<p class="success">Antworten übernommen: '+a.map(esc).join(' · ')+'</p>';};}
+$('questions').onclick=showQuestions;
+function drawModel(){let m=$('model');m.innerHTML='';let colors=['#c83c35','#d8d5ca','#3c7bba','#d7a93e','#4c9a70'];let count=0;for(let layer=0;layer<3;layer++){for(let x=0;x<3;x++)for(let y=0;y<3;y++){let d=document.createElement('div');d.className='brick';d.style.left=(x*53+(layer%2)*8)+'px';d.style.top=(y*33+(layer%2)*4)+'px';d.style.setProperty('--z',(layer*25)+'px');d.style.background=colors[(x+y+layer)%colors.length];d.style.transform=`translateZ(${layer*25}px)`;m.append(d);count++}}}
+function preview(){let b=getBrief();$('previewTitle').textContent='Dein '+b.type.toLowerCase();$('previewDesc').textContent=`${b.scale}. Stil: ${b.style}. Größe: ${b.size}. ${b.details}`;let chosen=[...$('selectSets').querySelectorAll('input:checked')].length;$('previewFacts').innerHTML=`<div class="stat"><b>${chosen}</b><span class="small">ausgewählte Sets</span></div><p class="small">Dach: ${esc(b.roof)} · Fenster: ${esc(b.windows)} · Innenraum: ${esc(b.interior)}</p><p class="small">Farben/Wünsche: ${esc(b.colors||'Noch nicht angegeben')}</p>`;drawModel();tab('previewTab');approved=false;$('approval').textContent='Noch nicht bestätigt.'}
+$('createPreview').onclick=preview;
+$('revise').onclick=()=>{$('previewDesc').textContent+=' Änderungswunsch: '+$('revision').value;drawModel();approved=false;$('approval').textContent='Vorschau aktualisiert – bitte erneut bestätigen.'};
+$('approve').onclick=()=>{approved=true;$('approval').textContent='Entwurf bestätigt. Du kannst jetzt den Konzept-Bauplan erzeugen.';$('approval').className='small success'};
+$('buildGuide').onclick=()=>{if(!approved){$('guideOutput').innerHTML='<p class="error">Bitte zuerst die Vorschau bestätigen.</p>';return}let b=getBrief();$('guideOutput').innerHTML=`<h3>${esc(b.type)} – Konzept-Bauplan</h3><div class="step"><b>Schritt 1 · Grundplatte</b><p>Lege eine passende Grundfläche fest und sortiere die benötigten Steine nach Farbe und Größe.</p></div><div class="step"><b>Schritt 2 · Grundstruktur</b><p>Baue die tragenden Wände bzw. den Rahmen. Achte auf versetzte Steinverbände.</p></div><div class="step"><b>Schritt 3 · Details</b><p>Ergänze ${esc(b.windows.toLowerCase())}, Türen und die gewünschten Details: ${esc(b.details||'nach eigenem Entwurf')}.</p></div><div class="step"><b>Schritt 4 · Dach und Abschluss</b><p>Setze die Dachform „${esc(b.roof)}“ um und prüfe die Stabilität.</p></div><div class="notice">Dies ist eine Konzept-Anleitung, keine geprüfte, teilgenaue Bauanleitung. Für exakte Bauschritte muss das Modell später in einem LEGO-kompatiblen CAD-Format konstruiert werden.</div>`};
+$('exportParts').onclick=()=>{let rows=[['Teilnummer','Name','Farbe','Anzahl'],...inventory.map(p=>[p.id,p.name,p.color,p.qty])];let csv=rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='brickforge-teileliste.csv';a.click();URL.revokeObjectURL(a.href)};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+drawModel();
+</script>
+<script>
+(()=>{
+const colors=[['Rot','#c83c35'],['Blau','#2877b9'],['Gelb','#e2b52f'],['Weiß','#e8e7df'],['Schwarz','#252a34'],['Grün','#438c5b'],['Hellgrau','#aeb6bf'],['Braun','#80543a'],['Orange','#e17a32'],['Lila','#8056a5']];
+let bricks=[],chosenColor=colors[0][1],selected=null,mode='simple',rotation=-42,zoom=.88;
+const el=id=>document.getElementById(id);
+function palette(){el('brickPalette').innerHTML=colors.map((c,i)=>`<button title="${c[0]}" class="swatchbtn ${i===0?'active':''}" style="background:${c[1]}" data-color="${c[1]}"></button>`).join('');el('brickPalette').querySelectorAll('button').forEach(b=>b.onclick=()=>{chosenColor=b.dataset.color;el('brickPalette').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));if(selected!==null&&mode==='studio'){bricks[selected].color=chosenColor;render()}})}
+function dims(type){return type==='1x2'?[2,1]:type==='2x2'?[2,2]:type==='2x4'?[4,2]:[1,1]}
+function render(){const world=el('editorWorld');world.querySelectorAll('.ed-brick').forEach(n=>n.remove());bricks.forEach((b,i)=>{let [w,h]=dims(b.type);let d=document.createElement('div');d.className='ed-brick'+(selected===i?' selected':'');d.style.width=(w*28-3)+'px';d.style.height=(h*28-4)+'px';d.style.left=(b.x*28)+'px';d.style.top=(b.y*28-b.z*19)+'px';d.style.background=b.color;d.style.transform=`translateZ(${b.z*24}px) rotateZ(${b.rot||0}deg)`;d.title=`${b.type} · X${b.x} Y${b.y} Ebene ${b.z}`;d.innerHTML='<span class="stud"></span>';d.onclick=()=>{selected=i;syncFields();render()};world.append(d)});world.style.transform=`scale(${zoom}) rotateX(58deg) rotateZ(${rotation}deg)`;el('brickCount').textContent=bricks.length;el('layerCount').textContent=bricks.length?Math.max(...bricks.map(b=>b.z))+1:0;el('selectedCount').textContent=selected===null?'–':'#'+(selected+1);el('editorStatus').textContent=bricks.length?`${bricks.length} Steine im Modell.`:'Noch keine Bausteine im Editor.';syncFields()}
+function syncFields(){let b=selected===null?null:bricks[selected];el('selectedInfo').textContent=b?`${b.type} · X ${b.x}, Y ${b.y}, Ebene ${b.z}`:'Kein Stein ausgewählt.';if(b){el('posX').value=b.x;el('posY').value=b.y;el('posZ').value=b.z}}
+function add(){let type=el('brickType').value;let b={type,color:chosenColor,x:4,y:4,z:0,rot:0};if(mode==='studio'){b.x=clamp(+el('posX').value,0,14);b.y=clamp(+el('posY').value,0,14);b.z=clamp(+el('posZ').value,0,12)}else if(bricks.length){let last=bricks[bricks.length-1];b.x=(last.x+2)%12;b.y=(last.y+(b.x===0?2:0))%12;b.z=last.z}bricks.push(b);selected=bricks.length-1;render()}
+function clamp(v,min,max){return Math.max(min,Math.min(max,Number.isFinite(v)?v:min))}
+function studio(on){mode=on?'studio':'simple';el('simpleMode').classList.toggle('active',!on);el('studioMode').classList.toggle('active',on);el('studioControls').classList.toggle('hidden',!on);el('modeTitle').textContent=on?'Studio-Modus':'Einfacher Modus';el('modeHelp').textContent=on?'Lege X-, Y- und Höhenposition fest. Wähle Steine einzeln aus und ändere ihre Farbe.':'Wähle eine Steinform und Farbe. Mit „Stein setzen“ wächst dein Modell automatisch.';render()}
+el('simpleMode').onclick=()=>studio(false);el('studioMode').onclick=()=>studio(true);
+el('addBrick').onclick=add;
+el('deleteBrick').onclick=()=>{if(selected===null)return;bricks.splice(selected,1);selected=null;render()};
+el('duplicateBrick').onclick=()=>{if(selected===null)return;let b={...bricks[selected],x:Math.min(14,bricks[selected].x+1),y:Math.min(14,bricks[selected].y+1)};bricks.push(b);selected=bricks.length-1;render()};
+el('rotateBrick').onclick=()=>{if(selected===null)return;bricks[selected].rot=(bricks[selected].rot+90)%360;render()};
+['posX','posY','posZ'].forEach((id,i)=>el(id).addEventListener('change',()=>{if(selected===null)return;bricks[selected][['x','y','z'][i]]=clamp(+el(id).value,0,i===2?12:14);render()}));
+el('viewLeft').onclick=()=>{rotation-=15;render()};el('viewRight').onclick=()=>{rotation+=15;render()};el('zoomIn').onclick=()=>{zoom=Math.min(1.35,zoom+.08);render()};el('zoomOut').onclick=()=>{zoom=Math.max(.5,zoom-.08);render()};
+el('clearModel').onclick=()=>{if(confirm('Wirklich alle Steine aus dem Editor entfernen?')){bricks=[];selected=null;render()}};
+el('exportModel').onclick=()=>{let data={format:'BrickForge model 1.0',bricks};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='brickforge-modell.json';a.click();URL.revokeObjectURL(a.href)};
+palette();studio(false);
+})();
+</script>
+
+</body></html>
