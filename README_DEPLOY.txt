@@ -1,6 +1,8 @@
-BRICKFORGE 0.9 – DATENBASIS
+BRICKFORGE 0.9.1 – SAMMLUNGSFIX
 
 Was neu ist:
+- Fehler beim Hinzufügen zur Sammlung behoben: Sets werden jetzt angezeigt und lokal gespeichert
+- Sammlung zeigt Setanzahl und Setkarten; Sets können entfernt und für das Teilelager ausgewählt werden
 - Set-Suche direkt über den Rebrickable-Katalog
 - Setbilder, Namen, Setnummern, Jahr und Teileanzahl aus den Katalogdaten
 - echte Set-Inventare mit Teilnamen, Farben, Mengen und verfügbaren Teilebildern
