@@ -1,15 +1,30 @@
-BRICKFORGE – DEPLOYMENT PACKAGE
+BRICKFORGE 0.9 – DATENBASIS
 
-This package is prepared for Render. It does NOT create a public website by itself.
-To publish it, the project must be placed in a Git repository and connected to a hosting account.
+Was neu ist:
+- Set-Suche direkt über den Rebrickable-Katalog
+- Setbilder, Namen, Setnummern, Jahr und Teileanzahl aus den Katalogdaten
+- echte Set-Inventare mit Teilnamen, Farben, Mengen und verfügbaren Teilebildern
+- Teile aus mehreren Sets werden nach Teil + Farbe zusammengezählt
+- Sammlung und einfacher Editor-Entwurf werden lokal im Browser gespeichert
+- API-Key bleibt serverseitig und wird nicht in den Browser ausgeliefert
 
-1. Upload all files in this folder to a GitHub repository.
-2. In Render, choose New > Blueprint and connect that repository.
-3. Render reads render.yaml and creates the web service.
-4. Wait for deployment. Render will show the public https://...onrender.com address.
+WICHTIG – API-Key einrichten:
+1. In Rebrickable einen neuen API-Key erzeugen, falls der bisherige Key in einer URL geteilt wurde.
+2. In Render den BrickForge-Webservice öffnen.
+3. Unter Environment eine Variable hinzufügen:
+   Name: REBRICKABLE_API_KEY
+   Value: DEIN_NEUER_API_KEY
+4. Speichern und den Service neu deployen lassen.
 
-Notes:
-- No local Python installation is needed for visitors. Python runs on the hosting server.
-- Render's free web services sleep after 15 minutes without traffic and can take about a minute to wake.
-- Do not enter payment details or upgrade plans for this test; the free tier is enough for a prototype.
-- This is still a prototype. It does not yet provide robust account-based cloud saving or fully validated LEGO building instructions.
+Der Key gehört NICHT in index.html, GitHub-Dateien oder öffentliche URLs.
+
+Technik:
+- Render startet server.py.
+- server.py leitet Set-Suche und Inventar-Anfragen an Rebrickable weiter.
+- Der Key wird ausschließlich als Authorization-Header serverseitig verwendet.
+- Rebrickable begrenzt die Anfragerate. Bei mehreren Sets wartet BrickForge zwischen den Inventar-Anfragen.
+
+Grenzen dieses Entwicklungsstands:
+- Die Sammlung und der Editor speichern lokal in diesem Browser, noch nicht in einem Cloud-Konto.
+- Der 3D-Editor enthält weiterhin einfache Platzhalterformen und ist KEIN vollständiges LDraw/BrickLink-Studio-CAD.
+- Vorschau und Bauplan sind weiterhin Konzeptfunktionen, keine geprüfte, teilgenaue Bauanleitung.
